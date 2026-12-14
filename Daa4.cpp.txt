@@ -1,0 +1,114 @@
+
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+struct Item {
+    float weight;
+    int value;
+};
+
+struct Node {
+    int level, profit, bound;
+    float weight;
+};
+
+bool cmp(Item a, Item b) {
+    double r1 = (double)a.value / a.weight;
+    double r2 = (double)b.value / b.weight;
+    return r1 > r2;
+}
+
+int bound(Node u, int n, int W, Item arr[]) {
+    if (u.weight >= W)
+        return 0;
+
+    int profit_bound = u.profit;
+    int j = u.level + 1;
+    float totweight = u.weight;
+
+    while (j < n && totweight + arr[j].weight <= W) {
+        totweight += arr[j].weight;
+        profit_bound += arr[j].value;
+        j++;
+    }
+
+    if (j < n)
+        profit_bound += (W - totweight) *
+                        arr[j].value / arr[j].weight;
+
+    return profit_bound;
+}
+
+int knapsack(int W, Item arr[], int n) {
+    sort(arr, arr + n, cmp);
+
+    Node u, v;
+    Node queue[1000];
+
+    int front = 0, rear = 0;
+    int maxProfit = 0;
+
+    u.level = -1;
+    u.profit = 0;
+    u.weight = 0;
+    u.bound = bound(u, n, W, arr);
+
+    queue[rear++] = u;
+
+    while (front < rear) {
+        u = queue[front++];
+
+        if (u.bound <= maxProfit || u.level == n - 1)
+            continue;
+
+        v.level = u.level + 1;
+
+        // Include the next item
+        v.weight = u.weight + arr[v.level].weight;
+        v.profit = u.profit + arr[v.level].value;
+
+        if (v.weight <= W && v.profit > maxProfit)
+            maxProfit = v.profit;
+
+        v.bound = bound(v, n, W, arr);
+
+        if (v.bound > maxProfit && rear < 1000)
+            queue[rear++] = v;
+
+        // Exclude the next item
+        v.weight = u.weight;
+        v.profit = u.profit;
+        v.bound = bound(v, n, W, arr);
+
+        if (v.bound > maxProfit && rear < 1000)
+            queue[rear++] = v;
+    }
+
+    return maxProfit;
+}
+
+int main() {
+    int n, W;
+
+    cout << "Enter the number of items: ";
+    cin >> n;
+
+    Item arr[100];
+
+    for (int i = 0; i < n; i++) {
+        cout << "Enter weight of item " << i + 1 << ": ";
+        cin >> arr[i].weight;
+
+        cout << "Enter profit of item " << i + 1 << ": ";
+        cin >> arr[i].value;
+    }
+
+    cout << "Enter knapsack capacity: ";
+    cin >> W;
+
+    cout << "Maximum profit = "
+         << knapsack(W, arr, n) << endl;
+
+    return 0;
+}

@@ -1,0 +1,92 @@
+
+#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+
+// Creating Huffman tree node
+class Node {
+public:
+    int freq;
+    string symbol;
+    Node *left, *right;
+
+    Node(int f, string s) {
+        freq = f;
+        symbol = s;
+        left = right = nullptr;
+    }
+};
+
+// Comparator for min-heap
+struct Compare {
+    bool operator()(Node* a, Node* b) {
+        return a->freq > b->freq;
+    }
+};
+
+// Function to print Huffman codes
+void printCodes(Node* root, string code = "") {
+    if (root == nullptr)
+        return;
+
+    // Leaf node
+    if (root->left == nullptr && root->right == nullptr) {
+        cout << root->symbol << " -> " << code << endl;
+        return;
+    }
+
+    printCodes(root->left, code + "0");
+    printCodes(root->right, code + "1");
+}
+
+int main() {
+    cout << "----- Huffman Coding -----" << endl;
+
+    int n;
+    cout << "Enter the number of characters: ";
+    cin >> n;
+
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+
+    // Taking input
+    for (int i = 0; i < n; i++) {
+        string ch;
+        int f;
+
+        cout << "Enter character " << i + 1 << ": ";
+        cin >> ch;
+
+        cout << "Enter frequency of '" << ch << "': ";
+        cin >> f;
+
+        pq.push(new Node(f, ch));
+    }
+
+    // Build Huffman tree using greedy strategy
+    while (pq.size() > 1) {
+        Node* left = pq.top();
+        pq.pop();
+
+        Node* right = pq.top();
+        pq.pop();
+
+        Node* parent = new Node(
+            left->freq + right->freq,
+            left->symbol + right->symbol
+        );
+
+        parent->left = left;
+        parent->right = right;
+
+        pq.push(parent);
+    }
+
+    cout << "\nHuffman Codes for each character:\n";
+    cout << "--------------------------------\n";
+
+    if (!pq.empty())
+        printCodes(pq.top());
+
+    return 0;
+}
